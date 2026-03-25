@@ -1,37 +1,37 @@
-## Step 3: Dynamic Tagging with Metadata
+## Step 3: 메타데이터를 활용한 동적 태깅
 
-Great job! You now have a workflow that uses the official Docker actions to build and push your image for multiple platforms.
+잘하셨습니다! 이제 공식 Docker 액션을 사용하여 멀티 플랫폼용 이미지를 빌드하고 푸시하는 워크플로우가 완성되었습니다.
 
-Now, let's make our workflow smarter by automatically generating different image tags for different event triggers.
+이제 다양한 이벤트 트리거에 따라 자동으로 다른 이미지 태그를 생성하도록 워크플로우를 더 스마트하게 만들어 봅시다.
 
-### 📖 Theory: Lifecycle-Based Publishing
+### 📖 이론: 라이프사이클 기반 게시
 
-In a real-world software development lifecycle (SDLC), you often need to publish Docker images at various stages, not just when pushing to the main branch.
+실제 소프트웨어 개발 라이프사이클(SDLC)에서는 main 브랜치에 푸시할 때뿐만 아니라 다양한 단계에서 Docker 이미지를 게시해야 하는 경우가 많습니다.
 
-For these different events you may choose different tagging strategies, here are some examples of common scenarios:
+이러한 다양한 이벤트에 대해 서로 다른 태깅 전략을 선택할 수 있으며, 일반적인 시나리오의 예시는 다음과 같습니다:
 
-- **New commits**:
-  - Mutable tags using branch names (e.g., `main`).
-  - Unique tags using the commit SHA (e.g., `28270383c5854bf`).
-- **Pull Request updates**: Build and publish for testing (e.g., `pr-123`).
-- **Version releases**: Stable versions triggered by Git tags (e.g., `v1.0.0`, `latest`).
+- **새 커밋**:
+  - 브랜치 이름을 사용하는 변경 가능한 태그 (예: `main`).
+  - 커밋 SHA를 사용하는 고유 태그 (예: `28270383c5854bf`).
+- **Pull Request 업데이트**: 테스트를 위한 빌드 및 게시 (예: `pr-123`).
+- **버전 릴리스**: Git 태그로 트리거되는 안정 버전 (예: `v1.0.0`, `latest`).
 
-Managing all these different tagging strategies manually in your workflow file can get messy. The `docker/metadata-action` simplifies this by automatically generating Docker tags based on the Git context (branch, tag, or PR) that triggered the workflow.
+워크플로우 파일에서 이 모든 태깅 전략을 수동으로 관리하면 복잡해질 수 있습니다. `docker/metadata-action`은 워크플로우를 트리거한 Git 컨텍스트(브랜치, 태그 또는 PR)에 따라 Docker 태그를 자동으로 생성하여 이를 단순화합니다.
 
-| Event             | Ref                        | Tags                       |
+| 이벤트             | Ref                        | 태그                       |
 | :---------------- | :------------------------- | :------------------------- |
 | Pull Request      | `refs/pull/2/merge`        | `pr-2`                     |
-| Push Branch       | `refs/heads/main`          | `main`                     |
-| Push Tag          | `refs/tags/v1.2.3`         | `v1.2.3`, `latest`         |
-| Push Tag          | `refs/tags/v2.0.8-beta.67` | `v2.0.8-beta.67`, `latest` |
+| 브랜치 푸시        | `refs/heads/main`          | `main`                     |
+| 태그 푸시          | `refs/tags/v1.2.3`         | `v1.2.3`, `latest`         |
+| 태그 푸시          | `refs/tags/v2.0.8-beta.67` | `v2.0.8-beta.67`, `latest` |
 | workflow_dispatch | `refs/heads/main`          | `main`                     |
 
-### ⌨️ Activity: Adding additional triggers and metadata action
+### ⌨️ 활동: 추가 트리거 및 메타데이터 액션 추가하기
 
-Let's update our workflow to support multiple triggers and use the metadata action for dynamic docker image tagging.
+여러 트리거를 지원하고 동적 Docker 이미지 태깅을 위한 메타데이터 액션을 사용하도록 워크플로우를 업데이트합시다.
 
-1. Edit the `.github/workflows/docker-publish.yml` file.
-1. Update the event triggers part of the workflow to include all of the following triggers
+1. `.github/workflows/docker-publish.yml` 파일을 편집하세요.
+1. 워크플로우의 이벤트 트리거 부분을 다음의 모든 트리거를 포함하도록 업데이트하세요
 
    ```yaml
    on:
@@ -46,9 +46,9 @@ Let's update our workflow to support multiple triggers and use the metadata acti
      workflow_dispatch:
    ```
 
-1. Add a step to extract metadata for Docker images
+1. Docker 이미지의 메타데이터를 추출하는 단계를 추가하세요
 
-    ❗️ Place it before the `docker/build-push-action` step.
+    ❗️ `docker/build-push-action` 단계 **앞에** 배치하세요.
 
     ```yaml
     - name: Extract metadata for Docker
@@ -58,7 +58,7 @@ Let's update our workflow to support multiple triggers and use the metadata acti
         images: ghcr.io/{{ full_repo_name | lower }}/stackoverflown
     ```
 
-1. Update the `docker/build-push-action` step to use the generated tags.
+1. 생성된 태그를 사용하도록 `docker/build-push-action` 단계를 업데이트하세요.
 
    ```yaml
    - name: Build and push Docker image
@@ -70,9 +70,9 @@ Let's update our workflow to support multiple triggers and use the metadata acti
        tags: {% raw %}${{ steps.meta.outputs.tags }}{% endraw %}
    ```
 
-    Ensure the yaml indentation is setup correctly!
+    YAML 들여쓰기가 올바르게 설정되었는지 확인하세요!
 
-    > 💡 **Tip:** You can run `actionlint` command in the terminal to see if the workflow is properly formatted.
+    > 💡 **팁:** 터미널에서 `actionlint` 명령을 실행하여 워크플로우가 올바르게 포맷되었는지 확인할 수 있습니다.
 
-1. Commit and push your changes to the `main` branch.
-1. As you commit your changes Mona will prepare the next step in this exercise!
+1. 변경 사항을 `main` 브랜치에 커밋하고 푸시하세요.
+1. 변경 사항을 커밋하면 Mona가 다음 단계를 준비합니다!

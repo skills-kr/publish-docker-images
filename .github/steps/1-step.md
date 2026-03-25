@@ -1,14 +1,14 @@
-## Step 1: First interaction with GitHub Packages
+## Step 1: GitHub Packages 첫 번째 상호작용
 
-You and your team have been working hard on an awesome web-based game called **Stackoverflown**. It's a hit, and now you want to **package and version** it for distribution so players everywhere can easily run it and deploy it on their servers.
+여러분과 팀은 **Stackoverflown**이라는 멋진 웹 기반 게임을 열심히 만들어 왔습니다. 큰 인기를 끌고 있어서, 이제 이 게임을 **패키징하고 버전 관리**하여 어디서든 쉽게 실행하고 서버에 배포할 수 있도록 배포하려 합니다.
 
-<img alt="Screenshot of the Stackoverflown game" src="https://github.com/user-attachments/assets/8eb5fa0c-9282-459e-9d15-320c13f74263" width="900">
+<img alt="Stackoverflown 게임 스크린샷" src="https://github.com/user-attachments/assets/8eb5fa0c-9282-459e-9d15-320c13f74263" width="900">
 
-To make this happen efficiently, let's automate the process of packaging new versions of your app using GitHub Actions!
+이를 효율적으로 수행하기 위해, GitHub Actions를 사용하여 앱의 새 버전을 패키징하는 과정을 자동화해 봅시다!
 
-### 📖 Theory: About GitHub Packages and Container Registry
+### 📖 이론: GitHub Packages와 Container Registry에 대해
 
-GitHub Packages is a platform for hosting and managing packages, including containers and other dependencies. It offers different package registries for commonly used package managers, such as:
+GitHub Packages는 컨테이너와 기타 의존성을 포함한 패키지를 호스팅하고 관리하는 플랫폼입니다. 일반적으로 사용되는 패키지 관리자를 위한 다양한 패키지 레지스트리를 제공합니다:
 
 - 🐳 **Docker**
 - 📦 npm
@@ -17,42 +17,42 @@ GitHub Packages is a platform for hosting and managing packages, including conta
 - 🐘 Gradle
 - 🔷 NuGet
 
-GitHub Packages are associated with a GitHub account (User or Organization) namespace, not solely a repository. This is often beneficial because you may want to distribute a package and reuse a it across multiple repositories.
+GitHub Packages는 저장소에만 연결되는 것이 아니라 GitHub 계정(사용자 또는 조직) 네임스페이스에 연결됩니다. 이는 여러 저장소에서 패키지를 배포하고 재사용하고 싶을 때 유용합니다.
 
-In this exercise we will setup automation to publish 🐳 **[Docker](https://docs.docker.com/get-started/docker-overview/)** images to **[GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)** (`ghcr.io`). We will need to ensure the `packages` `permission` is set so the GitHub Actions built-in `GITHUB_TOKEN` secret can be used for authenticating to the registry.
+이 실습에서는 🐳 **[Docker](https://docs.docker.com/get-started/docker-overview/)** 이미지를 **[GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)** (`ghcr.io`)에 게시하는 자동화를 설정합니다. GitHub Actions 내장 `GITHUB_TOKEN` 시크릿으로 레지스트리 인증이 가능하도록 `packages` `permission`을 설정해야 합니다.
 
 
 > [!NOTE]
-> GitHub Packages is free for public repositories.
+> GitHub Packages는 공개 저장소에서 무료입니다.
 >
-> For private repositories, there is a certain amount of free storage and data transfer each month. Check out [About billing for GitHub Packages](https://docs.github.com/en/billing/concepts/product-billing/github-packages) for details.
+> 비공개 저장소의 경우 매월 일정량의 무료 스토리지와 데이터 전송이 제공됩니다. 자세한 내용은 [GitHub Packages 요금 정보](https://docs.github.com/en/billing/concepts/product-billing/github-packages)를 확인하세요.
 
-### ⌨️ Activity: Set up your development environment
+### ⌨️ 활동: 개발 환경 설정하기
 
-Let's use **GitHub Codespaces** to set up a cloud-based development environment and work in it for the remainder of the exercise!
+**GitHub Codespaces**를 사용하여 클라우드 기반 개발 환경을 설정하고 나머지 실습을 진행합시다!
 
-1. Right-click the below button to open the **Create Codespace** page in a new tab. Use the default configuration.
+1. 아래 버튼을 우클릭하여 새 탭에서 **Create Codespace** 페이지를 여세요. 기본 설정을 사용합니다.
 
    [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/{{full_repo_name}}?quickstart=1)
 
-1. Confirm the **Repository** field is your copy of the exercise, not the original, then click the green **Create Codespace** button.
+1. **Repository** 필드가 원본이 아닌 여러분의 실습 사본인지 확인한 후, 초록색 **Create Codespace** 버튼을 클릭하세요.
 
-   - ✅ Your copy: `/{{full_repo_name}}`
-   - ❌ Original: `/skills/publish-docker-images`
+   - ✅ 여러분의 사본: `/{{full_repo_name}}`
+   - ❌ 원본: `/skills/publish-docker-images`
 
-1. Wait a moment for Visual Studio Code to fully load in your browser.
+1. Visual Studio Code가 브라우저에서 완전히 로드될 때까지 잠시 기다리세요.
 
-### ⌨️ Activity: Create Basic Docker Publish Workflow
+### ⌨️ 활동: 기본 Docker 게시 워크플로우 생성하기
 
-Let's start off by creating a workflow to build and publish our **Stackoverflown** game as a docker image.
+**Stackoverflown** 게임을 Docker 이미지로 빌드하고 게시하는 워크플로우를 만들어 봅시다.
 
-1. In your codespace, within the `.github/workflows` directory create a new workflow file named:
+1. Codespace에서 `.github/workflows` 디렉토리 안에 다음 이름의 새 워크플로우 파일을 생성하세요:
 
    ```text
    docker-publish.yml
    ```
 
-1. Within that file, let's start by defining the workflow name, event trigger and permissions:
+1. 해당 파일에 워크플로우 이름, 이벤트 트리거, 권한을 정의합니다:
 
    ```yaml
    name: Docker Publish
@@ -67,9 +67,9 @@ Let's start off by creating a workflow to build and publish our **Stackoverflown
      packages: write
    ```
 
-   This workflow will run on all commits pushed to the `main` branch with permissions to read the repository contents and push packages to the GitHub Container Registry.
+   이 워크플로우는 `main` 브랜치로 푸시된 모든 커밋에서 실행되며, 저장소 내용을 읽고 GitHub Container Registry에 패키지를 푸시할 수 있는 권한을 가집니다.
 
-1. Add the `build-and-push` job to the end of the file:
+1. 파일 끝에 `build-and-push` 작업을 추가합니다:
 
    ```yaml
    jobs:
@@ -89,19 +89,19 @@ Let's start off by creating a workflow to build and publish our **Stackoverflown
              docker push ghcr.io/{{ full_repo_name | lower }}/stackoverflown:main
    ```
 
-   This job checks out the repository code, authenticates to the GitHub Container Registry using `GITHUB_TOKEN`, builds the Docker image, and publishes it to the registry under your GitHub account.
+   이 작업은 저장소 코드를 체크아웃하고, `GITHUB_TOKEN`을 사용하여 GitHub Container Registry에 인증한 후, Docker 이미지를 빌드하고 GitHub 계정 아래 레지스트리에 게시합니다.
 
-   > 🪧 Note: The `docker build` follows the instructions in the 🐳 **Dockerfile** file present in the repository on how to package the application
+   > 🪧 참고: `docker build`는 저장소에 있는 🐳 **Dockerfile** 파일의 지시 사항에 따라 애플리케이션을 패키징합니다
 
-1. Commit and push your changes to the `main` branch.
-1. When you push your changes, the workflow you just created should also run for the first time. Monitor it in the [**Actions**](https://github.com/{{ full_repo_name }}/actions) tab and **ensure it completes successfully**.
+1. 변경 사항을 `main` 브랜치에 커밋하고 푸시하세요.
+1. 변경 사항을 푸시하면 방금 만든 워크플로우가 처음으로 실행됩니다. [**Actions**](https://github.com/{{ full_repo_name }}/actions) 탭에서 모니터링하고 **성공적으로 완료**되는지 확인하세요.
 
 <details>
-<summary>Having trouble? 🤷</summary><br/>
+<summary>문제가 있나요? 🤷</summary><br/>
 
-If the workflow fails, check the **Actions** tab for error logs. Common issues include:
+워크플로우가 실패하면 **Actions** 탭에서 오류 로그를 확인하세요. 일반적인 문제는 다음과 같습니다:
 
-- Incorrect indentation in YAML. Try running `actionlint` command in the terminal and see if any errors show up.
-- Uppercase letters in the image name (Docker requires lowercase)
+- YAML의 잘못된 들여쓰기. 터미널에서 `actionlint` 명령을 실행하여 오류가 있는지 확인해 보세요.
+- 이미지 이름의 대문자 (Docker는 소문자를 필요로 합니다)
 
 </details>
