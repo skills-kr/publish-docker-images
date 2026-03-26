@@ -8,7 +8,7 @@ _GitHub Actions를 사용하여 Docker 이미지를 빌드하고 게시하는 �
 - **배울 내용**: 자동 버전 관리와 라이프사이클 관리를 포함한 GitHub Actions를 사용한 Docker 이미지 빌드 및 게시 방법
 - **만들 것**: Docker 이미지를 자동으로 빌드하고 GitHub Container Registry에 게시하는 GitHub Actions 워크플로우
 - **사전 요구사항**:
-  - [GitHub Actions 시작하기](https://github.com/skills/hello-github-actions) 실습 수준의 GitHub Actions 워크플로우 이해
+  - [GitHub Actions 시작하기](https://github.com/skills-kr/hello-github-actions) 실습 수준의 GitHub Actions 워크플로우 이해
   - 컨테이너화 및 [Docker](https://docs.docker.com/get-started/docker-overview/)에 대한 기본적인 이해
 
 - **소요 시간**: 이 실습은 1시간 이내에 완료할 수 있습니다.

@@ -15,5 +15,5 @@ _축하합니다! 이 실습을 완료하고 GitHub Container Registry에 패키
 ### 다음 단계
 
 - 다른 [GitHub Skills 실습](https://learn.github.com/skills)을 확인해 보세요.
-  - [Actions로 테스트하기](https://github.com/skills/test-with-actions) 실습을 통해 GitHub Actions로 테스트를 자동화하는 방법을 배워보세요! 패키지를 게시하기 전에 자동화된 테스트를 실행하는 것은 좋은 습관입니다!
+  - [Actions로 테스트하기](https://github.com/skills-kr/test-with-actions) 실습을 통해 GitHub Actions로 테스트를 자동화하는 방법을 배워보세요! 패키지를 게시하기 전에 자동화된 테스트를 실행하는 것은 좋은 습관입니다!
 - [GitHub Packages](https://docs.github.com/en/packages) 및 [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)에 대한 자세한 내용은 GitHub Docs를 참조하세요.
